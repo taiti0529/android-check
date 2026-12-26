@@ -13,7 +13,7 @@ jobs:
       - name: Download APK via apkeep
         run: |
           mkdir -p apkout
-          docker run --rm -v "$PWD/apkout:/output" ghcr.io/efforg/apkeep:stable -a com.zmhao.hidden.arrow.out -d apk-pure /output || true
+          docker run --rm -v "$PWD/apkout:/output" ghcr.io/efforg/apkeep:stable -a com.zmhao.hidden.arrow.out -d apk-pure -o 'acknowledge_dangers=true,arch=x86_64' /output || true
           ls -la apkout
           file apkout/* || true
       - name: Run emulator and screenshot
@@ -26,7 +26,7 @@ jobs:
           script: |
             adb wait-for-device
             ls -la apkout
-            for f in apkout/*.apks apkout/*.xapk; do [ -f "$f" ] && mkdir -p splits && unzip -o "$f" -d splits && ls -la splits; done
+            for f in apkout/*.apks apkout/*.xapk; do [ -f "$f" ] && mkdir -p splits && unzip -o "$f" -d splits && ls -la splits; done || true
             if ls splits/*.apk >/dev/null 2>&1; then adb install-multiple -r splits/*.apk; elif ls apkout/*.apk >/dev/null 2>&1; then adb install -r apkout/*.apk; else echo INSTALL_FAILED_NO_APK; fi
             adb shell monkey -p com.zmhao.hidden.arrow.out -c android.intent.category.LAUNCHER 1 || true
             sleep 20
