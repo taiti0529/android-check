@@ -29,12 +29,11 @@ jobs:
             adb shell monkey -p com.zmhao.hidden.arrow.out -c android.intent.category.LAUNCHER 1 || true
             sleep 20
             adb exec-out screencap -p > shot1.png
-            adb shell input tap 874 1443
+            adb shell wm size
+            adb shell cmd input tap 874 1443
             sleep 3
-            adb shell input tap 874 1443
-            sleep 8
             adb exec-out screencap -p > shot2.png
-            adb shell input keyevent 66
+            adb shell input touchscreen swipe 874 1443 874 1443 200
             sleep 8
             adb exec-out screencap -p > shot3.png
             adb shell input tap 540 1500
