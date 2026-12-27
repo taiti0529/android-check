@@ -29,22 +29,22 @@ jobs:
             adb shell monkey -p com.zmhao.hidden.arrow.out -c android.intent.category.LAUNCHER 1 || true
             sleep 20
             adb exec-out screencap -p > shot1.png
-            adb shell wm size
-            adb shell cmd input tap 874 1443
-            sleep 3
+            adb shell input swipe 874 1443 874 1443 200
+            sleep 10
             adb exec-out screencap -p > shot2.png
-            adb shell input touchscreen swipe 874 1443 874 1443 200
-            sleep 8
+            adb shell dumpsys activity activities | grep -i topResumedActivity
+            adb shell input swipe 540 1500 540 1500 200
+            sleep 10
             adb exec-out screencap -p > shot3.png
-            adb shell input tap 540 1500
+            adb shell dumpsys activity activities | grep -i topResumedActivity
+            adb shell input swipe 540 1200 540 1200 200
             sleep 8
             adb exec-out screencap -p > shot4.png
-            adb shell input tap 540 1200
-            sleep 5
+            adb shell input swipe 540 1800 540 1800 200
+            sleep 8
             adb exec-out screencap -p > shot5.png
-            adb shell input tap 540 1800
-            sleep 5
-            adb exec-out screencap -p > shot6.png
+            adb shell dumpsys activity activities | grep -i topResumedActivity
+            adb logcat -d -t 300 | grep -iE 'zmhao|FATAL|AndroidRuntime' | tail -50
             adb shell uiautomator dump /sdcard/ui.xml || true
             adb pull /sdcard/ui.xml ui.xml || true
             cat ui.xml || true
