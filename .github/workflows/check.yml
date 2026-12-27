@@ -33,7 +33,7 @@ jobs:
             adb wait-for-device
             ls -la apkout
             for f in apkout/*.apks apkout/*.xapk; do [ -f "$f" ] && mkdir -p splits && unzip -o "$f" -d splits && ls -la splits; done || true
-            if ls splits/*.apk >/dev/null 2>&1; then adb install-multiple -r splits/*.apk; elif ls apkout/*.apk >/dev/null 2>&1; then adb install -r apkout/*.apk; else echo INSTALL_FAILED_NO_APK; fi
+            if ls splits/*.apk >/dev/null 2>&1; then adb install-multiple -r -i com.android.vending splits/*.apk; elif ls apkout/*.apk >/dev/null 2>&1; then adb install -r apkout/*.apk; else echo INSTALL_FAILED_NO_APK; fi
             adb shell monkey -p com.zmhao.hidden.arrow.out -c android.intent.category.LAUNCHER 1 || true
             sleep 20
             adb exec-out screencap -p > shot1.png
