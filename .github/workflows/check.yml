@@ -13,7 +13,15 @@ jobs:
       - name: Download APK via apkeep
         run: |
           mkdir -p apkout
-          docker run --rm -v "$PWD/apkout:/output" ghcr.io/efforg/apkeep:stable -a com.zmhao.hidden.arrow.out -d apk-pure -o 'acknowledge_dangers=true,split_apk=true' /output; echo apkeep_exit:$?; ls -laR apkout
+          for i in 1 2 3; do
+            docker run --rm -v "$PWD/apkout:/output" ghcr.io/efforg/apkeep:stable -a com.zmhao.hidden.arrow.out -d apk-pure -o 'acknowledge_dangers=true,split_apk=true' /output || true
+            ls -la apkout
+            size=$(stat -c%s apkout/com.zmhao.hidden.arrow.out.xapk 2>/dev/null || echo 0)
+            echo size:$size
+            if [ "$size" -gt 180000000 ]; then break; fi
+            rm -f apkout/com.zmhao.hidden.arrow.out.xapk
+            sleep 10
+          done
       - name: Run emulator and screenshot
         uses: reactivecircus/android-emulator-runner@v2
         with:
