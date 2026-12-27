@@ -1,10 +1,13 @@
 name: android-check
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -40,19 +43,8 @@ jobs:
             adb shell input swipe 874 1443 874 1443 200
             sleep 10
             adb exec-out screencap -p > shot2.png
+            for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1200 540 1200 200; sleep 3; adb exec-out screencap -p > shot_t$i.png; done
             adb shell dumpsys activity activities | grep -i topResumedActivity
-            adb shell input swipe 540 1500 540 1500 200
-            sleep 10
-            adb exec-out screencap -p > shot3.png
-            adb shell dumpsys activity activities | grep -i topResumedActivity
-            adb shell input swipe 540 1200 540 1200 200
-            sleep 8
-            adb exec-out screencap -p > shot4.png
-            adb shell input swipe 540 1800 540 1800 200
-            sleep 8
-            adb exec-out screencap -p > shot5.png
-            adb shell dumpsys activity activities | grep -i topResumedActivity
-            adb logcat -d -t 300 | grep -iE 'zmhao|FATAL|AndroidRuntime' | tail -50
             adb shell uiautomator dump /sdcard/ui.xml || true
             adb pull /sdcard/ui.xml ui.xml || true
             cat ui.xml || true
@@ -64,3 +56,13 @@ jobs:
           name: screenshots
           path: "*.png"
           if-no-files-found: ignore
+      - name: Commit screenshots
+        if: always()
+        run: |
+          mkdir -p shots
+          cp shot*.png shots/ 2>/dev/null || true
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add shots
+          git commit -m screenshots || true
+          git push
